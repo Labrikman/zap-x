@@ -1,0 +1,422 @@
+:root {
+  --text: #6b6375;
+  --text-h: #08060d;
+  --bg: #fff;
+  --border: #e5e4e7;
+  --code-bg: #f4f3ec;
+  --accent: #aa3bff;
+  --accent-bg: rgba(170, 59, 255, 0.1);
+  --accent-border: rgba(170, 59, 255, 0.5);
+  --social-bg: rgba(244, 243, 236, 0.5);
+  --shadow:
+    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+
+  font: 18px/145% var(--sans);
+  letter-spacing: 0.18px;
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  @media (max-width: 1024px) {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #9ca3af;
+    --text-h: #f3f4f6;
+    --bg: #16171d;
+    --border: #2e303a;
+    --code-bg: #1f2028;
+    --accent: #c084fc;
+    --accent-bg: rgba(192, 132, 252, 0.15);
+    --accent-border: rgba(192, 132, 252, 0.5);
+    --social-bg: rgba(47, 48, 58, 0.5);
+    --shadow:
+      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+  }
+
+  #social .button-icon {
+    filter: invert(1) brightness(2);
+  }
+}
+
+body {
+  margin: 0;
+}
+
+#root {
+  width: 1126px;
+  max-width: 100%;
+  margin: 0 auto;
+  text-align: center;
+  border-inline: 1px solid var(--border);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+h1,
+h2 {
+  font-family: var(--heading);
+  font-weight: 500;
+  color: var(--text-h);
+}
+
+h1 {
+  font-size: 56px;
+  letter-spacing: -1.68px;
+  margin: 32px 0;
+  @media (max-width: 1024px) {
+    font-size: 36px;
+    margin: 20px 0;
+  }
+}
+h2 {
+  font-size: 24px;
+  line-height: 118%;
+  letter-spacing: -0.24px;
+  margin: 0 0 8px;
+  @media (max-width: 1024px) {
+    font-size: 20px;
+  }
+}
+p {
+  margin: 0;
+}
+
+code,
+.counter {
+  font-family: var(--mono);
+  display: inline-flex;
+  border-radius: 4px;
+  color: var(--text-h);
+}
+
+code {
+  font-size: 15px;
+  line-height: 135%;
+  padding: 4px 8px;
+  background: var(--code-bg);
+}
+
+
+* {
+  box-sizing: border-box;
+}
+.zapx-studio {
+  min-height: 100vh;
+  width: 100%;
+  background: radial-gradient(circle at 50% 25%, #161829 0%, #090a10 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 12px;
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  color: #f0f4f8;
+  image-rendering: pixelated;
+  user-select: none;
+}
+
+.zapx-pedal-shell {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  background: #1a1c2c;
+  border: 6px solid #05060a;
+  box-shadow:
+    inset -6px -6px 0px #0f101a,
+    inset 6px 6px 0px #2d324d,
+    0 14px 0px #05060a,
+    0 24px 40px rgba(0, 0, 0, 0.75);
+  padding: 18px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Jacks latéraux façon stompbox */
+.zapx-jack {
+  position: absolute;
+  top: 90px;
+  width: 14px;
+  height: 36px;
+  background: #4b5563;
+  border: 4px solid #05060a;
+}
+.zapx-jack-in { right: -14px; }
+.zapx-jack-out { left: -14px; }
+.zapx-jack-label {
+  position: absolute;
+  top: 72px;
+  font-size: 7px;
+  color: #7c85a6;
+  letter-spacing: 0.5px;
+}
+.zapx-jack-label-in { right: 12px; }
+.zapx-jack-label-out { left: 12px; }
+
+/* Header + LED */
+.zapx-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 4px solid #0f101a;
+  padding-bottom: 10px;
+}
+.zapx-title {
+  font-size: 18px;
+  color: #00f5d4;
+  text-shadow: 3px 3px 0px #05060a;
+  letter-spacing: 1px;
+}
+.zapx-subtitle {
+  font-size: 7px;
+  color: #8b95b5;
+  margin-top: 4px;
+}
+
+.zapx-led-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.zapx-led {
+  width: 16px;
+  height: 16px;
+  border: 3px solid #05060a;
+  background: #23263a;
+}
+.led-off { background: #23263a; box-shadow: none; }
+.led-on { background: #00f5d4; box-shadow: 0 0 12px #00f5d4; }
+.led-flash { background: #ffffff; box-shadow: 0 0 18px #00f5d4, 0 0 28px #ffffff; }
+.led-freeze {
+  background: #ffbe0b;
+  box-shadow: 0 0 16px #ffbe0b, 0 0 28px #ff006e;
+  animation: zapx-pulse 0.28s infinite alternate;
+}
+@keyframes zapx-pulse {
+  from { opacity: 0.7; transform: scale(1); }
+  to { opacity: 1; transform: scale(1.1); }
+}
+.zapx-led-txt {
+  font-size: 6px;
+  color: #9ba5c4;
+}
+
+/* Grille des 4 potards */
+.zapx-knobs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px 10px;
+  background: #141625;
+  border: 4px solid #0f101a;
+  padding: 14px 8px;
+  box-shadow: inset 3px 3px 0px #0a0b12;
+}
+.zapx-knob-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.zapx-knob-label {
+  font-size: 8px;
+  color: #dce3f2;
+}
+.zapx-knob-outer {
+  width: 54px;
+  height: 54px;
+  border: 4px solid #05060a;
+  background: #252940;
+  box-shadow: 0 4px 0px #05060a;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.zapx-knob-cap {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #10121d;
+  border: 3px solid #3c4366;
+  position: relative;
+}
+.zapx-knob-notch {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 12px;
+}
+.zapx-knob-val {
+  font-size: 8px;
+}
+
+/* Écran Sample + Pitch */
+.zapx-screen {
+  background: #090d14;
+  border: 4px solid #05060a;
+  box-shadow: inset 2px 2px 0px #000, inset -2px -2px 0px #1f2937;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.zapx-screen-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 7px;
+}
+.zapx-sample-name {
+  color: #ffbe0b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 170px;
+}
+.zapx-pitch-readout {
+  color: #00f5d4;
+  text-align: right;
+}
+
+/* Boutons Pixel */
+.zapx-btn-row {
+  display: flex;
+  gap: 8px;
+}
+.zapx-btn {
+  flex: 1;
+  background: #252940;
+  color: #f4f4f4;
+  border: 3px solid #05060a;
+  box-shadow: inset -2px -2px 0px #121420, inset 2px 2px 0px #3e4569;
+  padding: 8px 6px;
+  font-family: inherit;
+  font-size: 7px;
+  cursor: pointer;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.zapx-btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.zapx-btn-active {
+  background: #00f5d4;
+  color: #05060a;
+  box-shadow: inset -2px -2px 0px #00a896, inset 2px 2px 0px #7bfae7;
+}
+.zapx-select {
+  width: 100%;
+  background: #141625;
+  color: #dce3f2;
+  border: 3px solid #05060a;
+  padding: 6px;
+  font-family: inherit;
+  font-size: 7px;
+  outline: none;
+}
+
+/* Barre de test guitare (clavier de notes) */
+.zapx-test-bar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.zapx-note-key {
+  background: #1e2235;
+  border: 3px solid #05060a;
+  color: #dce3f2;
+  font-family: inherit;
+  font-size: 6px;
+  padding: 8px 0;
+  cursor: pointer;
+  box-shadow: 0 3px 0px #05060a;
+}
+.zapx-note-key:active {
+  background: #00f5d4;
+  color: #05060a;
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+/* Plaque Footswitch */
+.zapx-footswitch-wrap {
+  margin-top: 4px;
+}
+.zapx-footswitch {
+  width: 100%;
+  height: 82px;
+  background: #2b3048;
+  border: 5px solid #05060a;
+  box-shadow:
+    inset -4px -4px 0px #161926,
+    inset 4px 4px 0px #454d73,
+    0 6px 0px #05060a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  touch-action: none;
+  position: relative;
+  overflow: hidden;
+}
+.zapx-footswitch:active {
+  transform: translateY(4px);
+  box-shadow:
+    inset -2px -2px 0px #161926,
+    inset 2px 2px 0px #454d73,
+    0 2px 0px #05060a;
+}
+.zapx-footswitch-frozen {
+  background: #3d2c1e;
+  border-color: #ffbe0b;
+}
+.zapx-switch-title {
+  font-size: 11px;
+  color: #f4f4f4;
+  z-index: 2;
+}
+.zapx-switch-hint {
+  font-size: 6px;
+  color: #a0aac9;
+  z-index: 2;
+}
+.zapx-hold-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 8px;
+  background: #ffbe0b;
+  transition: width 0.04s linear;
+  z-index: 1;
+}
+
+.zapx-err {
+  font-size: 6px;
+  color: #ff595e;
+  text-align: center;
+}
