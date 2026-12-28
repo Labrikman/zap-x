@@ -185,6 +185,89 @@ function PixelKnob({ label, value, min, max, step = 0.01, unit = '', displayValu
     </div>
   );
 }
+function playGranularPitchShifted({
+  ctx,
+  buffer,
+  destination,
+  pitchRatio,
+  startTime = ctx.currentTime,
+  durationSec = buffer.duration,
+  loop = false,
+  grainSizeSec = 0.055,
+  overlap = 0.5,
+}) {
+  const clampedRatio = Math.max(0.25, Math.min(4.0, pitchRatio));
+  const hopSec = Math.max(0.015, grainSizeSec * (1 - overlap));
+  const activeSources = [];
+
+  const schedulePass = (passStart, passDuration) => {
+    const grainCount = Math.max(1, Math.ceil(passDuration / hopSec));
+
+    for (let i = 0; i < grainCount; i++) {
+      const grainOffsetInPass = i * hopSec;
+      const grainStart = passStart + grainOffsetInPass;
+      const remaining = passDuration - grainOffsetInPass;
+      const len = Math.min(grainSizeSec, Math.max(0.02, remaining));
+
+      // Curseur dans le buffer : avance à vitesse réelle (1x), borné au buffer
+      const readPos = (grainOffsetInPass % buffer.duration);
+      const maxReadable = Math.max(0.01, (buffer.duration - readPos) / clampedRatio);
+      const grainDur = Math.min(len, maxReadable);
+
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      src.playbackRate.value = clampedRatio;
+
+      const grainGain = ctx.createGain();
+      const fade = Math.min(0.012, grainDur * 0.35);
+      grainGain.gain.setValueAtTime(0.0001, grainStart);
+      grainGain.gain.linearRampToValueAtTime(1, grainStart + fade);
+      grainGain.gain.setValueAtTime(1, Math.max(grainStart + fade, grainStart + grainDur - fade));
+      grainGain.gain.linearRampToValueAtTime(0.0001, grainStart + grainDur);
+
+      src.connect(grainGain);
+      grainGain.connect(destination);
+
+      src.start(grainStart, readPos, grainDur * clampedRatio);
+      activeSources.push(src);
+    }
+  };
+
+  if (!loop) {
+    schedulePass(startTime, durationSec);
+    return {
+      stop: () => {
+        activeSources.forEach((s) => {
+          try { s.stop(); } catch {}
+        });
+      },
+    };
+  }
+
+  // Mode Freeze en boucle sans accélération
+  let loopTimer = null;
+  let stopped = false;
+
+  const runLoop = (nextStart) => {
+    if (stopped) return;
+    schedulePass(nextStart, durationSec);
+    const msUntilNext = Math.max(40, (nextStart + durationSec - ctx.currentTime - 0.04) * 1000);
+    loopTimer = setTimeout(() => runLoop(nextStart + durationSec), msUntilNext);
+  };
+
+  runLoop(startTime);
+
+  return {
+    stop: () => {
+      stopped = true;
+      if (loopTimer) clearTimeout(loopTimer);
+      activeSources.forEach((s) => {
+        try { s.stop(); } catch {}
+      });
+    },
+  };
+}
+
 
 // ==========================================
 // 3. COMPOSANT PRINCIPAL : ZAP-X
@@ -323,16 +406,26 @@ export default function App() {
     // Calcul du pitch shifting : ratio guitare/base + offset potard (en demi-tons)
     const trackingRatio = targetFreq / (p.basePitchFreq || 440);
     const knobRatio = Math.pow(2, p.pitchSemi / 12);
-    source.playbackRate.value = Math.max(0.2, Math.min(4.0, trackingRatio * knobRatio));
+    const pitchRatio = trackingRatio * knobRatio;
 
-    const envGain = ctx.createGain();
     const startTime = ctx.currentTime + p.delay;
     const duration = Math.max(0.05, buffer.duration * p.lengthMult);
 
+    const envGain = ctx.createGain();
     envGain.gain.setValueAtTime(0.001, startTime);
     envGain.gain.linearRampToValueAtTime(1.0, startTime + 0.01);
     envGain.gain.setValueAtTime(1.0, Math.max(startTime + 0.01, startTime + duration - 0.025));
     envGain.gain.linearRampToValueAtTime(0.0001, startTime + duration);
+    envGain.connect(wetGainRef.current || ctx.destination);
+
+    playGranularPitchShifted({
+      ctx,
+      buffer,
+      destination: envGain,
+      pitchRatio,
+      startTime,
+      durationSec: duration,
+    });
 
     source.connect(envGain);
     envGain.connect(wetGainRef.current || ctx.destination);
