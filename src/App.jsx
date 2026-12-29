@@ -290,7 +290,8 @@ export default function App() {
   const [detectedFreq, setDetectedFreq] = useState(0);
   const [lastTriggeredFreq, setLastTriggeredFreq] = useState(440);
   const [isTriggeredFlash, setIsTriggeredFlash] = useState(false);
-
+  const [sampleStart, setSampleStart] = useState(0); // 0 à 0.95 (pourcentage du début)
+  const [sampleEnd, setSampleEnd] = useState(1);     // 0.05 à 1.0 (pourcentage de la fin)
   // Progression de l'appui long (1s pour Freeze)
   const [holdProgress, setHoldProgress] = useState(0);
 
@@ -316,30 +317,32 @@ export default function App() {
 
   // Refs pour éviter les closures obsolètes dans requestAnimationFrame
   const paramsRef = useRef({
+  bypassed,
+  isFrozen,
+  mix,
+  delay,
+  lengthMult,
+  pitchSemi,
+  basePitchFreq,
+  lastTriggeredFreq,
+  sampleStart,
+  sampleEnd,
+});
+
+useEffect(() => {
+  paramsRef.current = {
     bypassed,
     isFrozen,
-    followNote,
     mix,
     delay,
     lengthMult,
     pitchSemi,
     basePitchFreq,
     lastTriggeredFreq,
-  });
-
-  useEffect(() => {
-    paramsRef.current = {
-      bypassed,
-      isFrozen,
-      followNote,
-      mix,
-      delay,
-      lengthMult,
-      pitchSemi,
-      basePitchFreq,
-      lastTriggeredFreq,
-    };
-  }, [bypassed, isFrozen, followNote, mix, delay, lengthMult, pitchSemi, basePitchFreq, lastTriggeredFreq]);
+    sampleStart,
+    sampleEnd,
+  };
+}, [bypassed, isFrozen, mix, delay, lengthMult, pitchSemi, basePitchFreq, lastTriggeredFreq, sampleStart, sampleEnd]);
 
   // Refs pour le footswitch 1s
   const holdTimerRef = useRef(null);
@@ -408,15 +411,22 @@ export default function App() {
     const knobRatio = Math.pow(2, p.pitchSemi / 12);
     const pitchRatio = trackingRatio * knobRatio;
 
-    const startTime = ctx.currentTime + p.delay;
-    const duration = Math.max(0.05, buffer.duration * p.lengthMult);
+    const startOffset = buffer.duration * p.sampleStart;
+const endOffset = buffer.duration * Math.max(p.sampleStart + 0.02, p.sampleEnd);
+const sliceDuration = Math.max(0.03, endOffset - startOffset);
 
-    const envGain = ctx.createGain();
-    envGain.gain.setValueAtTime(0.001, startTime);
-    envGain.gain.linearRampToValueAtTime(1.0, startTime + 0.01);
-    envGain.gain.setValueAtTime(1.0, Math.max(startTime + 0.01, startTime + duration - 0.025));
-    envGain.gain.linearRampToValueAtTime(0.0001, startTime + duration);
-    envGain.connect(wetGainRef.current || ctx.destination);
+const startTime = ctx.currentTime + p.delay;
+const duration = Math.max(0.05, sliceDuration * p.lengthMult);
+
+envGain.gain.setValueAtTime(0.001, startTime);
+envGain.gain.linearRampToValueAtTime(1.0, startTime + 0.01);
+envGain.gain.setValueAtTime(1.0, Math.max(startTime + 0.01, startTime + duration - 0.025));
+envGain.gain.linearRampToValueAtTime(0.0001, startTime + duration);
+
+source.connect(envGain);
+envGain.connect(wetGainRef.current || ctx.destination);
+
+source.start(startTime, startOffset, duration);
 
     playGranularPitchShifted({
       ctx,
@@ -497,7 +507,10 @@ export default function App() {
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
-
+const startOffset = buffer.duration * p.sampleStart;
+const endOffset = buffer.duration * Math.max(p.sampleStart + 0.02, p.sampleEnd);
+source.loopStart = startOffset;
+source.loopEnd = endOffset;
     const trackingRatio = (p.lastTriggeredFreq || 440) / (p.basePitchFreq || 440);
     const knobRatio = Math.pow(2, p.pitchSemi / 12);
     source.playbackRate.value = Math.max(0.2, Math.min(4.0, trackingRatio * knobRatio));
@@ -508,7 +521,7 @@ export default function App() {
 
     source.connect(envGain);
     envGain.connect(wetGainRef.current || ctx.destination);
-    source.start();
+source.start(0, startOffset);
 
     freezeSourceRef.current = source;
     freezeGainRef.current = envGain;
@@ -808,6 +821,50 @@ export default function App() {
               {micActive ? 'GUITAR ON' : 'GUITAR IN'}
             </button>
           </div>
+          <div
+  style={{
+    display: 'grid',
+    gridTemplateColumns: '1fr 1fr',
+    gap: '10px',
+    marginTop: '6px',
+    padding: '8px',
+    background: '#11131f',
+    border: '2px solid #2b304d',
+  }}
+>
+  <PixelKnob
+    label="START"
+    value={sampleStart}
+    min={0}
+    max={0.95}
+    step={0.01}
+    unit="%"
+    displayValue={Math.round(sampleStart * 100)}
+    onChange={(val) => {
+      setSampleStart(val);
+      if (val >= sampleEnd - 0.05) {
+        setSampleEnd(Math.min(1, val + 0.05));
+      }
+    }}
+    accent="#4cc9f0"
+  />
+  <PixelKnob
+    label="END"
+    value={sampleEnd}
+    min={0.05}
+    max={1}
+    step={0.01}
+    unit="%"
+    displayValue={Math.round(sampleEnd * 100)}
+    onChange={(val) => {
+      setSampleEnd(val);
+      if (val <= sampleStart + 0.05) {
+        setSampleStart(Math.max(0, val - 0.05));
+      }
+    }}
+    accent="#f72585"
+  />
+</div>
           <button
             type="button"
             className={`zapx-btn ${followNote ? 'zapx-btn-active' : ''}`}
