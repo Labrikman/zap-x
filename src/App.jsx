@@ -412,21 +412,18 @@ useEffect(() => {
     const pitchRatio = trackingRatio * knobRatio;
 
     const startOffset = buffer.duration * p.sampleStart;
-const endOffset = buffer.duration * Math.max(p.sampleStart + 0.02, p.sampleEnd);
-const sliceDuration = Math.max(0.03, endOffset - startOffset);
+    const endOffset = buffer.duration * Math.max(p.sampleStart + 0.02, p.sampleEnd);
+    const sliceDuration = Math.max(0.03, endOffset - startOffset);
 
-const startTime = ctx.currentTime + p.delay;
-const duration = Math.max(0.05, sliceDuration * p.lengthMult);
+    const startTime = ctx.currentTime + p.delay;
+    const duration = Math.max(0.05, sliceDuration * p.lengthMult);
 
-envGain.gain.setValueAtTime(0.001, startTime);
-envGain.gain.linearRampToValueAtTime(1.0, startTime + 0.01);
-envGain.gain.setValueAtTime(1.0, Math.max(startTime + 0.01, startTime + duration - 0.025));
-envGain.gain.linearRampToValueAtTime(0.0001, startTime + duration);
-
-source.connect(envGain);
-envGain.connect(wetGainRef.current || ctx.destination);
-
-source.start(startTime, startOffset, duration);
+    const envGain = ctx.createGain();
+    envGain.gain.setValueAtTime(0.001, startTime);
+    envGain.gain.linearRampToValueAtTime(1.0, startTime + 0.01);
+    envGain.gain.setValueAtTime(1.0, Math.max(startTime + 0.01, startTime + duration - 0.025));
+    envGain.gain.linearRampToValueAtTime(0.0001, startTime + duration);
+    envGain.connect(wetGainRef.current || ctx.destination);
 
     playGranularPitchShifted({
       ctx,
@@ -436,9 +433,7 @@ source.start(startTime, startOffset, duration);
       startTime,
       durationSec: duration,
     });
-
-    source.connect(envGain);
-    envGain.connect(wetGainRef.current || ctx.destination);
+s
 
     source.start(startTime);
     source.stop(startTime + duration + 0.03);
